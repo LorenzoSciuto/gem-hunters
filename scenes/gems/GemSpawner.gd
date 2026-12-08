@@ -143,11 +143,36 @@ func _run_life_gems() -> void:
 
 func _schedule_golden_gem() -> void:
 	await get_tree().create_timer(_golden_respawn, false).timeout
-	# The center spot is fixed: wait for a loose gem or trap to clear it.
+	# The plaza spot is fixed: traps and gems left there make way, a Chaos Gem
+	# or gift box is waited out (someone grabs it soon).
+	_clear_golden_spot()
 	while is_inside_tree() and not SpawnClearance.is_clear(get_tree(), golden_gem_marker.global_position):
 		await get_tree().create_timer(SpawnClearance.RETRY_INTERVAL, false).timeout
-	if is_inside_tree():
+		_clear_golden_spot()
+	if is_inside_tree() and _golden_still_due():
 		_spawn_golden_gem()
+
+
+## Frees the traps and gems lying where the golden gem appears.
+func _clear_golden_spot() -> void:
+	if not is_inside_tree():
+		return
+	var at: Vector3 = golden_gem_marker.global_position
+	for group: String in [Constants.GROUP_PICKUPS, Constants.GROUP_TRAPS]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if not (node is GemCollectible or node is GemLoose or node is TrapBase) \
+					or (node is GemCollectible and (node as GemCollectible).is_golden):
+				continue
+			var flat: Vector3 = (node as Node3D).global_position - at
+			if Vector2(flat.x, flat.z).length() < Constants.SPAWN_CLEARANCE:
+				node.queue_free()
+
+
+## Collector: a completion's gold is due only while someone still holds every
+## colour (a reset or a lost gem in the meantime cancels it).
+func _golden_still_due() -> bool:
+	return not GameManager.is_collector() \
+		or range(GameManager.get_num_players()).any(GameManager.has_full_collection)
 
 
 ## Gather all Marker3D candidate points (direct children and level gem spawn group).
@@ -277,6 +302,8 @@ func _spawn_golden_gem() -> void:
 	golden_gem.is_golden = true
 	golden_gem.value = GOLDEN_GEM_VALUE
 	golden_gem.gem_type = Constants.GemType.GOLDEN
+	if GameManager.is_collector():
+		golden_gem.arm_delay = Constants.COLLECT_GOLDEN_ARM_DELAY
 	add_child(golden_gem)
 	golden_gem.global_position = golden_gem_marker.global_position
 	golden_gem.collected.connect(_on_golden_gem_collected)

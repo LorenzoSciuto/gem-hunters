@@ -21,6 +21,9 @@ const GOLDEN_SCALE_FACTOR: float = 1.6
 @export var is_golden: bool = false
 ## Collector mode: index into Constants.COLLECT_COLORS (-1 = a regular gem).
 var color_index: int = -1
+## Gameplay seconds after appearing before it can be taken, so everyone sees it
+## first (a hunter already standing on it takes it then).
+var arm_delay: float = 0.0
 
 signal collected(by_player_id: int, gem_value: int)
 
@@ -36,6 +39,9 @@ func _ready() -> void:
 	add_to_group(Constants.GROUP_PICKUPS)
 	body_entered.connect(_on_body_entered)
 	_apply_visuals()
+	if arm_delay > 0.0:
+		monitoring = false
+		get_tree().create_timer(arm_delay, false).timeout.connect(func() -> void: monitoring = true)
 
 	if anim_player and anim_player.has_animation("float_rotate"):
 		anim_player.play("float_rotate")
