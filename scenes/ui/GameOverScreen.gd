@@ -22,10 +22,10 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if GameManager.level_config:
 		backdrop.show_arena(GameManager.level_config)
-	rematch_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(MATCH_SCENE))
+	rematch_btn.pressed.connect(_restart_match)
 	change_btn.pressed.connect(func() -> void:
 		GameManager.chosen_characters.clear()
-		get_tree().change_scene_to_file(MATCH_SCENE))
+		_restart_match())
 	menu_btn.pressed.connect(_on_menu_pressed)
 	quit_btn.pressed.connect(get_tree().quit)
 	quit_btn.visible = not OS.has_feature("web")  # A browser tab can't be quit from inside.
@@ -86,6 +86,12 @@ func _display_results() -> void:
 		for c: Control in cells:
 			tween.parallel().tween_property(c, "modulate:a", 1.0, 0.3)
 		tween.parallel().tween_property(bar, "value", score, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## The clock must restart before character selection sets the superpower recharge on it.
+func _restart_match() -> void:
+	GameManager.reset_to_lobby()
+	get_tree().change_scene_to_file(MATCH_SCENE)
 
 
 func _on_menu_pressed() -> void:

@@ -63,6 +63,8 @@ const COLLECT_GEMS_PER_TRANSFER: int = 1
 const COLLECT_MAX_GEMS: int = 10
 ## Collector: seconds between a collection being completed and the golden gem appearing.
 const COLLECT_GOLDEN_DELAY: float = 1.0
+## Collector: seconds the golden gem shows before it can be taken.
+const COLLECT_GOLDEN_ARM_DELAY: float = 1.5
 
 ## Survival mode: lives at the start, and the floor the golden gem refills to
 ## (life gems and gems top it up to MAX_LIVES).
