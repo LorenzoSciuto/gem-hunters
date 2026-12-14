@@ -115,6 +115,8 @@ jobs:
         with:
           name: build-${{ matrix.dir }}
           path: build/${{ matrix.dir }}
+          # Builds are made again from their commit: kept a week, not the default 90 days.
+          retention-days: 7
 
   package-linux:
     name: Package Linux (.deb + portable)
@@ -139,6 +141,7 @@ jobs:
         with:
           name: packages-linux
           path: dist/*
+          retention-days: 7
 
   package-windows:
     name: Package Windows (installer + portable)
@@ -167,6 +170,7 @@ jobs:
         with:
           name: packages-windows
           path: dist/*
+          retention-days: 7
 
   # Publishes the web build on GitHub Pages (Settings > Pages > Source: GitHub
   # Actions). No server and no secrets: the job only gets a short-lived token.
