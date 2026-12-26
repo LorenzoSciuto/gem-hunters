@@ -74,6 +74,20 @@ func _ready() -> void:
 	ready_badge.modulate = READY_COLOR
 	resized.connect(_fit_panel)
 	panel.resized.connect(_fit_panel)
+	InputManager.phone_choice.connect(_phone_choice)
+	InputManager.phones_changed.connect(_update_prompt.unbind(1))
+
+
+func _phone_choice(pid: int, key: int) -> void:
+	if pid != player_id:
+		return
+	if key == PhonePad.KeyPosition.EAST:
+		_back()
+	elif not _is_locked:
+		match key:
+			PhonePad.KeyPosition.LEFT: _cycle(-1)
+			PhonePad.KeyPosition.RIGHT: _cycle(1)
+			PhonePad.KeyPosition.SOUTH: lock_in()
 
 
 func setup(pid: int, color: Color, preselected: CharacterData = null) -> void:
@@ -106,7 +120,10 @@ func _update_lock_state() -> void:
 func _update_prompt() -> void:
 	prompt_label.visible = not InputManager.touch_active  # No keys on a touch screen.
 	super_heading.text = tr("UI_SUPER_PRESS").format([InputManager.prompt_text(player_id, "super")])
-	if _uses_pad():
+	var phone: PhonePad = InputManager.phones.get(player_id)
+	if phone and phone.state == PhonePad.State.PAIRED:
+		prompt_label.text = tr("PHONE_CHOOSE").format([phone.device_name()])
+	elif _uses_pad():
 		prompt_label.text = tr("UI_PROMPT_PAD_LOCKED" if _is_locked else "UI_PROMPT_PAD")
 	elif _is_locked:
 		prompt_label.text = tr("UI_PROMPT_KB_LOCKED").format([InputManager.back_key_text()])

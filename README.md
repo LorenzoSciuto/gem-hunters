@@ -104,6 +104,29 @@ cd gem-hunters
 
 CI (`.github/workflows/release.yml`) runs on pushes to master. When master gets a version (`config/version` in `project.godot`) that has no release yet, CI tags the commit `v<version>` and publishes the release with the installers and portable packages. To ship a new version, bump that number. Any branch can be built by hand from the Actions tab.
 
+### Optional phone gamepads (Linux source build)
+
+A phone on the same trusted Wi-Fi can also play any human hunter, including P1 against bots. The normal game, exports and on-screen touch controls need none of this.
+
+Use Node 22 or newer, Git and Godot 4.7 stable. From the game directory, prepare the separate [Controller+ SDK](https://github.com/controller-plus/sdk/tree/1d0e03811817a6ec79165e71244fd3b6be8e481c) once. Only these setup downloads need internet.
+
+```bash
+git clone --depth 1 --branch v0.40.6 https://github.com/controller-plus/sdk.git ../controller-plus-sdk
+test "$(git -C ../controller-plus-sdk rev-parse HEAD)" = 1d0e03811817a6ec79165e71244fd3b6be8e481c &&
+  (cd ../controller-plus-sdk && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+# Replace the example address with this computer's private IPv4 address.
+node installer/phones/launch.mjs ../controller-plus-sdk 192.168.1.20
+```
+
+1. Pick **Players** and **Bots** first. Choose **Phone controls** and **Pair** next to a human. Keyboard, touch and pads keep their usual assignments. Pairing adds controls to that seat. Disconnect extra phones before reducing the player count.
+2. Scan the QR on the computer with the phone camera within two minutes. Open it in the browser, choose **Skip** for a name and check the player number and colour. No app or signup. Repeat for friends.
+3. Tap **OK** to close, then **OK** on **Play**. Use the arrows and **Choose** to lock your hunter. During play the left stick moves, the right looks, R jumps, 1–3 use items, **Super** fires the power, L or Select changes view and Start pauses. Use Gamepad and Auto layout in the phone menu.
+4. Keep the tab open to reconnect to the same hunter for up to five minutes. **Phone controls** is also in Pause. **Disconnect** releases a phone, including a lost one. Pair again there if needed. Quit to close all listeners. Run `./start.sh` for the ordinary offline build.
+
+**Network and licence.** Pair starts one local Node HTTP/WebSocket server per phone on the chosen interface and a free port. Anyone who sees an unused QR can claim that seat. Traffic is unencrypted. Use a trusted private network only and never forward the port. The phone loads the SDK browser controller from this computer. The local SDK host handles the optional nickname, seat and resume identifiers, controller capabilities and input. The game sends control layouts and seat labels. It publishes no match state. No hosted relay, discovery service, analytics or third-party requests are needed. A room lasts at most six hours.
+
+The launcher stages a temporary project with the SDK's unmodified Godot add-on and its licence. The SDK stays separate from the MIT game. Copyright 2026 All Blue LLC, [Controller+ SDK Integration License 0.1](https://github.com/controller-plus/sdk/blob/1d0e03811817a6ec79165e71244fd3b6be8e481c/LICENSE.md). The local server provides these terms and the jsQR and js-sha256 notices at `/licenses`. Keep the SDK licence and vendor notices with any copies.
+
 ## Project layout
 
 ```

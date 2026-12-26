@@ -22,6 +22,10 @@ const FRENZY_BANNER_TIME: float = 3.0
 
 
 func _ready() -> void:
+	InputManager.choose_hunters(true)
+	if InputManager.phones_enabled():
+		PhoneDialog.install(resume_button, $PauseMenu/Panel, GameManager.get_num_humans)
+		InputManager.phone_pause.connect(_phone_pause)
 	resume_button.pressed.connect(toggle_pause)
 	restart_button.pressed.connect(_on_restart_pressed)
 	menu_button.pressed.connect(_on_menu_pressed)
@@ -54,14 +58,20 @@ func show_frenzy() -> void:
 	tween.finished.connect(func() -> void: frenzy_banner.visible = false)
 
 
+func _phone_pause() -> void:
+	if GameManager.is_playing() or resume_button.is_visible_in_tree():
+		toggle_pause()
+
+
 ## Escape (keyboard) or Start (any gamepad) toggles pause during play.
 ## Handled here because this layer keeps processing while the tree is paused.
 func _unhandled_input(event: InputEvent) -> void:
 	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo \
 		and (event as InputEventKey).keycode == KEY_ESCAPE) \
 		or (event is InputEventJoypadButton and event.pressed \
-		and (event as InputEventJoypadButton).button_index == JOY_BUTTON_START)
-	if pressed and (GameManager.is_playing() or pause_menu.visible):
+		and (event as InputEventJoypadButton).button_index == JOY_BUTTON_START) \
+		or (event is InputEventAction and event.is_action_pressed("ui_cancel") and pause_menu.visible)
+	if pressed and (GameManager.is_playing() or resume_button.is_visible_in_tree()):
 		toggle_pause()
 		get_viewport().set_input_as_handled()
 

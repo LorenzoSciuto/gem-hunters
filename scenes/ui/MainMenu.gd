@@ -46,6 +46,12 @@ var _level: LevelConfig = null
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	InputManager.choose_hunters(false)
+	if InputManager.phones_enabled():
+		gamepad_status_label.theme_type_variation = &"PhoneStatus"
+		gamepad_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		PhoneDialog.install(start_btn, column, func() -> int: return _players)
+		InputManager.phones_changed.connect(_refresh_texts.unbind(1))
 	for path: String in Constants.LEVEL_CONFIGS:
 		_levels.append(load(path) as LevelConfig)
 
@@ -59,6 +65,11 @@ func _ready() -> void:
 		_target = _default_target()
 
 	players_stepper.changed.connect(func(index: int) -> void:
+		for pid: int in InputManager.phones:
+			if pid > index:
+				_refresh_texts()
+				gamepad_status_label.text = "PHONE_KEEP"
+				return
 		_players = index + 1
 		_bots = _bot_choices()[0] if _bots not in _bot_choices() else _bots
 		_refresh_texts())
@@ -188,6 +199,13 @@ func _refresh_texts() -> void:
 	var pads: Array[String] = InputManager.get_connected_names()
 	gamepad_status_label.text = tr("UI_GAMEPADS_NONE") if pads.is_empty() \
 		else tr("UI_GAMEPADS_FOUND").format([", ".join(pads)])
+	if pads.is_empty() and InputManager.phones_enabled():
+		gamepad_status_label.text = "PHONE_LOCAL"
+	if not InputManager.phones.is_empty():
+		var seats: Array[String] = []
+		for phone: PhonePad in InputManager.phones.values():
+			seats.append(phone.seat_name() + " " + phone.status_text())
+		gamepad_status_label.text = "   /   ".join(seats)
 
 
 func _numbers(values: Array) -> Array[String]:
@@ -199,7 +217,7 @@ func _numbers(values: Array) -> Array[String]:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
-		if event.button_index == JOY_BUTTON_START and not controls_dialog.visible and not help_dialog.visible:
+		if column.visible and event.button_index == JOY_BUTTON_START and not controls_dialog.visible and not help_dialog.visible:
 			get_viewport().set_input_as_handled()  # Before starting: the scene change leaves the tree.
 			_on_start_pressed()
 	if event.is_action_pressed("ui_cancel") and controls_dialog.visible:

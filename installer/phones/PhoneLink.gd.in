@@ -1,0 +1,105 @@
+## Loaded only by the optional source build. One pipe and one SDK roster per seat.
+extends PhonePad
+
+const START_TIMEOUT_MS: int = 10000
+const SCAN_TIMEOUT_MS: int = 120000
+const READ_BYTES: int = 8192
+
+var _hub: ControllerPlusHub = ControllerPlusHub.new()
+var _pipe: FileAccess
+var _reply: String = ""
+var _deadline: int
+var _id: String = ""
+
+
+func _ready() -> void:
+	super()
+	add_child(_hub)
+	_hub.connection_changed.connect(_connected)
+	_hub.connection_error.connect(func(_message: String) -> void: _fail())
+	_hub.controller_joined.connect(_joined)
+	_hub.controller_left.connect(func(_id_left: String) -> void:
+		if state == State.PAIRED and not is_queued_for_deletion():
+			set_state(State.RESERVED))
+	_hub.controller_removed.connect(func(_id_removed: String) -> void: InputManager.drop_phone(player_id))
+	_hub.input_received.connect(_input_received)
+	view_requested.connect(_show_view)
+	var host: Dictionary = OS.execute_with_pipe(OS.get_environment("PHONE_NODE"),
+		[OS.get_environment("PHONE_HOST"), Constants.PLAYER_COLORS[player_id].to_html(false),
+		tr("UI_TITLE") + ": " + tr("UI_SUBTITLE")], false)
+	_pipe = host.get("stdio")
+	_deadline = Time.get_ticks_msec() + START_TIMEOUT_MS
+
+
+func _process(_delta: float) -> void:
+	if not _pipe or (_deadline > 0 and Time.get_ticks_msec() >= _deadline):
+		_fail()
+	elif state == State.OPENING and invitation == null:
+		_reply += _pipe.get_buffer(READ_BYTES).get_string_from_ascii()
+		if _reply.ends_with("\n"):
+			_open()
+	elif state == State.PAIRED:
+		# The hub also returns neutral input when a live socket goes quiet.
+		sample(_hub.input_for(_id))
+
+
+func _open() -> void:
+	var data: Variant = JSON.parse_string(_reply)
+	_reply = ""
+	var image: Image = Image.new()
+	if not data is Dictionary or image.load_png_from_buffer(Marshalls.base64_to_raw(data.png)) != OK:
+		_fail()
+		return
+	invitation = ImageTexture.create_from_image(image)
+	if _hub.connect_host(data.endpoint, data.room, data.hostToken) != OK:
+		_fail()
+
+
+func _connected(online: bool) -> void:
+	if is_queued_for_deletion() or state == State.FAILED:
+		return
+	if not online:
+		_deadline = Time.get_ticks_msec() + START_TIMEOUT_MS
+		if _id.is_empty():
+			_fail()
+	elif _id.is_empty():
+		_deadline = Time.get_ticks_msec() + SCAN_TIMEOUT_MS
+		set_state(State.INVITING)
+	else:
+		_deadline = 0
+
+
+func _joined(id: String) -> void:
+	if is_queued_for_deletion() or (not _id.is_empty() and id != _id):
+		return
+	_id = id
+	_deadline = 0
+	set_state(State.PAIRED)
+
+
+func _input_received(id: String, input: Dictionary, _time: float) -> void:
+	if id == _id:
+		sample(input)
+
+
+func _show_view(view: Dictionary) -> void:
+	if _hub.set_private_view(_id, view) != OK:
+		_fail()
+
+
+func _fail() -> void:
+	set_process(false)
+	set_state(State.FAILED)
+	_stop.call_deferred()
+
+
+func _stop() -> void:
+	_hub.close()
+	if _pipe:
+		_pipe.store_line("stop")
+		_pipe.close()
+		_pipe = null
+
+
+func _exit_tree() -> void:
+	_stop()

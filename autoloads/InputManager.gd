@@ -16,6 +16,12 @@ signal gamepad_connected(device_id: int, device_name: String)
 signal gamepad_disconnected(device_id: int)
 ## A binding changed (rebind or reset); prompts showing keys should refresh.
 signal bindings_changed
+signal phones_changed(player_id: int)
+signal phone_choice(player_id: int, key: int)
+signal phone_pause
+
+## The launcher adds this subclass and its SDK only in the temporary project.
+const PHONE_LINK: String = "res://addons/controller_plus/PhoneLink.gd"
 
 const SAVE_PATH: String = "user://controls.cfg"
 ## Saved-file section of the keyboard scheme (named from when P1 had one too).
@@ -84,6 +90,9 @@ var player_joypad_map: Dictionary = {}
 ## True once the screen has been touched (phone, tablet): the match then shows
 ## TouchControls for P1, who stops using the mouse.
 var touch_active: bool = false
+## Extra controllers, keyed by the same human player_id as the physical inputs.
+var phones: Dictionary[int, PhonePad] = {}
+var choosing_hunters: bool = false
 
 var _keyboard: Dictionary = {}
 ## Default layout for pad models without their own (and the HUD of a padless player).
@@ -100,6 +109,49 @@ func _ready() -> void:
 	_load()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	auto_configure_devices()
+
+
+func phones_enabled() -> bool:
+	return OS.has_feature("editor") and ResourceLoader.exists(PHONE_LINK)
+
+
+func pair_phone(pid: int, humans: int) -> void:
+	if pid < 0 or pid >= mini(humans, Constants.MAX_PLAYERS) or phones.has(pid) or not phones_enabled():
+		return
+	var link: GDScript = load(PHONE_LINK) as GDScript
+	var pad: PhonePad = link.new() as PhonePad
+	pad.player_id = pid
+	pad.changed.connect(_phone_changed.bind(pid))
+	phones[pid] = pad
+	add_child(pad)
+	_phone_changed(pid)
+
+
+func drop_phone(pid: int) -> void:
+	if phones.has(pid):
+		var pad: PhonePad = phones[pid]
+		phones.erase(pid)
+		pad.queue_free()
+		_phone_changed(pid)
+
+
+func _phone_changed(pid: int) -> void:
+	phones_changed.emit(pid)
+	bindings_changed.emit()
+
+
+func choose_hunters(active: bool) -> void:
+	choosing_hunters = active
+	for pad: PhonePad in phones.values():
+		pad.refresh()
+
+
+func choose_by_phone(pid: int, key: int) -> void:
+	phone_choice.emit(pid, key)
+
+
+func pause_by_phone() -> void:
+	phone_pause.emit()
 
 
 func _input(event: InputEvent) -> void:
@@ -185,6 +237,10 @@ static func pad_name(device: int) -> String:
 
 ## What to press for [param action], as shown to [param player_id] in the HUD.
 func prompt_text(player_id: int, action: String) -> String:
+	if phones.has(player_id) and phones[player_id].state == PhonePad.State.PAIRED:
+		if action in ITEM_ACTIONS:
+			return str(ITEM_ACTIONS.find(action) + 1)
+		return tr({"jump": "ACTION_JUMP", "super": "PHONE_SUPER", "toggle_view": "PHONE_VIEW"}[action])
 	if has_pad(player_id) or not has_keyboard(player_id):
 		return pad_text(action, player_joypad_map.get(player_id, -1))
 	return key_text(action)
