@@ -108,11 +108,11 @@ CI (`.github/workflows/release.yml`) runs on pushes to master. When master gets 
 
 A phone on the same trusted Wi-Fi can also play any human hunter, including P1 against bots. The normal game, exports and on-screen touch controls need none of this.
 
-Use Node 22 or newer, Git and Godot 4.7 stable. From the game directory, prepare the separate [Controller+ SDK](https://github.com/controller-plus/sdk/tree/35e3a4132e9a8eced61333e1b179463ba9e55c09) once. Only these setup downloads need internet.
+Use Node 22 or newer, Git and Godot 4.7 stable. From the game directory, prepare the separate [Controller+ SDK](https://github.com/controller-plus/sdk/tree/1d0e03811817a6ec79165e71244fd3b6be8e481c) once. Only these setup downloads need internet.
 
 ```bash
-git clone --depth 1 --branch v0.40.5 https://github.com/controller-plus/sdk.git ../controller-plus-sdk
-test "$(git -C ../controller-plus-sdk rev-parse HEAD)" = 35e3a4132e9a8eced61333e1b179463ba9e55c09 &&
+git clone --depth 1 --branch v0.40.6 https://github.com/controller-plus/sdk.git ../controller-plus-sdk
+test "$(git -C ../controller-plus-sdk rev-parse HEAD)" = 1d0e03811817a6ec79165e71244fd3b6be8e481c &&
   (cd ../controller-plus-sdk && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
 # Replace the example address with this computer's private IPv4 address.
 node installer/phones/launch.mjs ../controller-plus-sdk 192.168.1.20
@@ -125,7 +125,7 @@ node installer/phones/launch.mjs ../controller-plus-sdk 192.168.1.20
 
 **Network and licence.** Pair starts one local Node HTTP/WebSocket server per phone on the chosen interface and a free port. Anyone who sees an unused QR can claim that seat. Traffic is unencrypted. Use a trusted private network only and never forward the port. The phone loads the SDK browser controller from this computer. The local SDK host handles the optional nickname, seat and resume identifiers, controller capabilities and input. The game sends control layouts and seat labels. It publishes no match state. No hosted relay, discovery service, analytics or third-party requests are needed. A room lasts at most six hours.
 
-The launcher stages a temporary project with the SDK's Godot add-on and its licence. It renames the add-on's nested Player class and types loop variables for the game's compiler checks. The SDK stays separate from the MIT game. Copyright 2026 All Blue LLC, [Controller+ SDK Integration License 0.1](https://github.com/controller-plus/sdk/blob/35e3a4132e9a8eced61333e1b179463ba9e55c09/LICENSE.md). The local server provides these terms and the jsQR and js-sha256 notices at `/licenses`. Keep the SDK licence and vendor notices with any copies.
+The launcher stages a temporary project with the SDK's unmodified Godot add-on and its licence. The SDK stays separate from the MIT game. Copyright 2026 All Blue LLC, [Controller+ SDK Integration License 0.1](https://github.com/controller-plus/sdk/blob/1d0e03811817a6ec79165e71244fd3b6be8e481c/LICENSE.md). The local server provides these terms and the jsQR and js-sha256 notices at `/licenses`. Keep the SDK licence and vendor notices with any copies.
 
 ## Project layout
 

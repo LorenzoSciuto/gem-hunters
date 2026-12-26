@@ -1,18 +1,18 @@
 // Linux source build. Keep the add-on, its licence and generated files out of normal imports.
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { isIPv4 } from "node:net";
 
-const revision = "35e3a4132e9a8eced61333e1b179463ba9e55c09";
+const revision = "1d0e03811817a6ec79165e71244fd3b6be8e481c";
 const [source, address, ...args] = process.argv.slice(2);
 if (!isIPv4(address) || !(address === "127.0.0.1" || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address)))
     throw Error("Pass the SDK directory and this computer's private IPv4 address.");
 const sdk = resolve(source);
 const git = (...options) => execFileSync("git", ["-C", sdk, ...options], { encoding: "utf8" }).trim();
 if (git("rev-parse", "HEAD") !== revision || git("status", "--porcelain"))
-    throw Error("Use a clean Controller+ SDK v0.40.5 checkout.");
+    throw Error("Use a clean Controller+ SDK v0.40.6 checkout.");
 const root = resolve(import.meta.dirname, "../..");
 const stage = mkdtempSync(join(tmpdir(), "gem-hunters-"));
 const godot = process.env.GODOT_BIN || "godot";
@@ -27,15 +27,6 @@ try {
     const addon = join(stage, "addons/controller_plus");
     cpSync(join(sdk, "integrations/godot/addons/controller_plus"), addon, { recursive: true });
     cpSync(join(sdk, "LICENSE.md"), join(addon, "LICENSE.md"));
-    // Avoid shadowing the game's Player class and type the SDK's array iterators.
-    // The staged adapter compiles under the same strict checks as the game.
-    const hub = join(addon, "controller_hub.gd");
-    writeFileSync(hub, readFileSync(hub, "utf8")
-        .replace(/\bPlayer\b/g, "PhoneSeat")
-        .replaceAll("for value in ", "for value: Variant in ")
-        .replace("for index in button_indices", "for index: Variant in button_indices")
-        .replace("for index in bindings", "for index: Variant in bindings")
-        .replace("for id in phones", "for id: String in phones"));
     cpSync(join(import.meta.dirname, "PhoneLink.gd.in"), join(addon, "PhoneLink.gd"));
 
     function run(command, options) {
