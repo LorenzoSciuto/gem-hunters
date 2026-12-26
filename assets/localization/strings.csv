@@ -271,3 +271,32 @@ INPUT_KEY_UP,Up arrow,Freccia su
 INPUT_KEY_DOWN,Down arrow,Freccia giù
 INPUT_KEY_LEFT,Left arrow,Freccia sinistra
 INPUT_KEY_RIGHT,Right arrow,Freccia destra
+PHONE_TITLE,Phone controls,Comandi da telefono
+PHONE_TRUST,Pair on trusted Wi-Fi only. This computer hosts Controller+ without encryption. No internet needed.,Abbina solo su una rete Wi-Fi fidata. Questo computer ospita Controller+ senza cifratura. Non serve Internet.
+PHONE_PAIR,Pair,Abbina
+PHONE_OPENING,Connecting...,Connessione...
+PHONE_STARTING,Starting the local controller. Wait for the QR code.,Avvio del server locale. Attendi il codice QR.
+PHONE_INSTRUCTIONS,Scan for {0} with the phone camera. Open the link in your browser and choose Skip. Keep the code private.,Scansiona per {0} con la fotocamera. Apri il link nel browser e scegli Skip per saltare il nome. Non condividere il codice.
+PHONE_SCAN,Scan QR,Scansiona
+PHONE_PAIRED,Paired,Abbinato
+PHONE_LOST,Reconnecting...,Riconnessione...
+PHONE_FAILED,Unavailable,Non disponibile
+PHONE_ERROR,Check Wi-Fi and the local host. Try again or close to play offline.,Controlla il Wi-Fi e il server locale. Riprova o chiudi per giocare offline.
+PHONE_RETRY,Retry,Riprova
+PHONE_CANCEL,Cancel,Annulla
+PHONE_DROP,Disconnect,Disconnetti
+PHONE_DEVICE,Phone {0},Telefono {0}
+PHONE_RED,Red,Rosso
+PHONE_BLUE,Blue,Blu
+PHONE_GREEN,Green,Verde
+PHONE_YELLOW,Yellow,Giallo
+PHONE_CHOOSE,{0} - Choose or Back,{0} - Scegli o Indietro
+PHONE_SUPER,SUPER,SUPER
+PHONE_OK,OK,OK
+PHONE_VIEW,View,Vista
+PHONE_LOOK,Look,Guarda
+PHONE_READY,{0} paired with {1}. Press OK on the phone to close.,{0} abbinato a {1}. Premi OK sul telefono per chiudere.
+PHONE_KEEP,Disconnect the extra phones first.,Prima disconnetti i telefoni in più.
+PHONE_LOCAL,P1 keyboard ready. Add pads or use phones on the same Wi-Fi.,Tastiera G1 pronta. Collega gamepad o telefoni sulla stessa rete Wi-Fi.
+PHONE_BACK,Phone reconnected,Telefono riconnesso
+PHONE_MISSING,Phone offline. Pause for phone controls.,Telefono offline. Metti in pausa per i comandi.

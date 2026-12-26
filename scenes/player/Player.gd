@@ -151,12 +151,20 @@ func _action(action: String) -> String:
 	return InputManager.action_name(player_id, action)
 
 
+func _pressed(action: String) -> bool:
+	var phone: PhonePad = InputManager.phones.get(player_id)
+	return Input.is_action_just_pressed(_action(action)) or (phone != null and phone.just_pressed(action))
+
+
 ## A stick's value from four actions, dead zone applied.
 func stick(neg_x: String, pos_x: String, neg_y: String, pos_y: String) -> Vector2:
 	var raw: Vector2 = Vector2(
 		Input.get_axis(_action(neg_x), _action(pos_x)),
 		Input.get_axis(_action(neg_y), _action(pos_y))
 	)
+	var phone: PhonePad = InputManager.phones.get(player_id)
+	if phone:
+		raw += phone.move if neg_x == "move_left" else phone.look
 	return Vector2.ZERO if raw.length() < Constants.JOYSTICK_DEAD_ZONE else raw.limit_length(1.0)
 
 
@@ -169,7 +177,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= Constants.GRAVITY * combat.gravity_scale() * delta
 
-	if Input.is_action_just_pressed(_action("toggle_view")):
+	if _pressed("toggle_view"):
 		look.toggle_view()
 	var frozen: bool = status.has(Constants.DebuffType.FROZEN)
 	if controls_enabled and not frozen and not status.is_stunned() and not _launched:
@@ -178,7 +186,7 @@ func _physics_process(delta: float) -> void:
 		_handle_actions()
 		combat.update(delta)
 	elif controls_enabled and frozen:
-		if Input.is_action_just_pressed(_action("jump")):
+		if _pressed("jump"):
 			jump()  # Frozen: a jump press cracks the ice instead.
 		_decelerate(delta, Constants.FRICTION_GROUND)
 	elif status.is_stunned() or _launched:
@@ -221,12 +229,12 @@ func _decelerate(delta: float, friction: float) -> void:
 
 
 func _handle_actions() -> void:
-	if Input.is_action_just_pressed(_action("jump")):
+	if _pressed("jump"):
 		jump()
 	for slot: int in Constants.ITEM_SLOT_COUNT:
-		if Input.is_action_just_pressed(_action(InputManager.ITEM_ACTIONS[slot])):
+		if _pressed(InputManager.ITEM_ACTIONS[slot]):
 			items.use_item(slot)
-	if Input.is_action_just_pressed(_action("super")):
+	if _pressed("super"):
 		items.use_superpower()
 
 

@@ -65,6 +65,17 @@ func setup(player: Player, color: Color) -> void:
 	GameManager.timer_updated.connect(_on_timer_updated)
 	GameManager.chaos_gem_appeared.connect(func() -> void: toast.show_message(tr("MSG_CHAOS_APPEARED")))
 	GameManager.chaos_gem_taken.connect(_on_chaos_gem_taken)
+	InputManager.phones_changed.connect(_on_phone_changed)
+
+
+func _on_phone_changed(pid: int) -> void:
+	if pid != player_id or not GameManager.is_playing():
+		return
+	var phone: PhonePad = InputManager.phones.get(pid)
+	if phone and phone.state == PhonePad.State.PAIRED:
+		toast.show_message(tr("PHONE_BACK"), null, Toast.Tone.GOOD)
+	else:
+		toast.show_message(tr("PHONE_MISSING"), null, Toast.Tone.BAD)
 
 
 func set_crosshair_visible(shown: bool) -> void:
